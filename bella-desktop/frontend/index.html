@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bella — AI Companion</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand" style="display: flex; justify-content: space-between; align-items: center;">
+                <span>✦ Bella</span>
+                <button id="live-toggle-btn" class="live-toggle-btn" onclick="toggleBellaLive()" title="Toggle Bella Live">🎧 Live</button>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-item active" data-panel="chat" onclick="showPanel('chat')">
+                    <span class="icon">💬</span> Chat
+                </div>
+                <div class="nav-item" data-panel="notes" onclick="showPanel('notes')">
+                    <span class="icon">📝</span> Notes
+                </div>
+                <div class="nav-item" data-panel="email" onclick="showPanel('email')">
+                    <span class="icon">📧</span> Email
+                </div>
+                <div class="nav-item" data-panel="live" onclick="showPanel('live')">
+                    <span class="icon">🎙️</span> Bella Live
+                </div>
+
+                <div class="nav-divider"></div>
+
+                <div class="nav-item secondary" data-panel="memories" onclick="showPanel('memories')">
+                    <span class="icon">🧠</span> Memories
+                </div>
+                <div class="nav-item secondary" data-panel="files" onclick="showPanel('files')">
+                    <span class="icon">📁</span> Files
+                </div>
+                <div class="nav-item secondary" data-panel="hardware" onclick="showPanel('hardware')">
+                    <span class="icon">🖥️</span> Hardware
+                </div>
+                <div class="nav-item secondary" data-panel="settings" onclick="showPanel('settings')">
+                    <span class="icon">⚙️</span> Settings
+                </div>
+            </nav>
+
+            <div class="status-area">
+                <div class="status-dot" id="status-dot"></div>
+                <div class="status-text" id="status-text">Connecting...</div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            
+            <!-- CHAT PANEL -->
+            <section id="panel-chat" class="panel active">
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Messages will be injected here -->
+                </div>
+                
+                <div class="chat-input-area">
+                    <textarea id="chat-input" placeholder="Message Bella..." rows="1"></textarea>
+                    <button id="btn-send" class="btn-send" onclick="sendChatMessage()">→</button>
+                    <button id="btn-mic" class="btn-mic" onclick="toggleChatRecording()" title="Record Voice">🎤</button>
+                </div>
+            </section>
+
+            <!-- MEMORIES PANEL -->
+            <section id="panel-memories" class="panel">
+                <div class="panel-header">
+                    <div class="search-container">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="memories-search" placeholder="Search memories..." oninput="filterMemories()">
+                    </div>
+                    <button class="btn-icon" onclick="loadMemories()" title="Refresh">↻</button>
+                </div>
+                <div class="memories-content" id="memories-content">
+                    <!-- Memory cards will be injected here -->
+                </div>
+            </section>
+
+            <!-- NOTES PANEL -->
+            <section id="panel-notes" class="panel">
+                <div class="notes-layout">
+                    <!-- Left: Note List -->
+                    <div class="notes-sidebar">
+                        <div class="notes-sidebar-header">
+                            <button class="btn-primary" onclick="newNote()">+ New</button>
+                            <div class="header-actions">
+                                <button id="btn-note-mic" class="btn-mic note-mic" onclick="toggleNoteRecording()" title="Record Voice Note">🎤</button>
+                                <button class="btn-icon" onclick="loadNotes()" title="Refresh">↻</button>
+                            </div>
+                        </div>
+                        <div class="notes-list" id="notes-list">
+                            <!-- Note items will be injected here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Editor -->
+                    <div class="notes-editor">
+                        <div class="editor-header">
+                            <input type="text" id="note-title" placeholder="Note title...">
+                            <div class="editor-actions">
+                                <button class="btn-primary" onclick="saveNote()">Save</button>
+                                <button class="btn-danger-outline" onclick="showDeleteModal()">Delete</button>
+                            </div>
+                        </div>
+
+                        <!-- Sub-tab bar (hidden for new notes, shown for existing) -->
+                        <div class="note-subtabs" id="note-subtabs">
+                            <button class="note-subtab active" data-subtab="editor" onclick="switchNoteSubtab('editor')">Notes</button>
+                            <button class="note-subtab" data-subtab="transcription" onclick="switchNoteSubtab('transcription')">Transcription</button>
+                            <button class="note-subtab" data-subtab="summary" onclick="switchNoteSubtab('summary')">Summary</button>
+                        </div>
+
+                        <!-- Sub-tab content panes -->
+                        <div class="note-subtab-content active" id="subtab-editor">
+                            <textarea id="note-body" placeholder="Write your note here..."></textarea>
+                        </div>
+
+                        <div class="note-subtab-content" id="subtab-transcription">
+                            <div class="note-readonly-pane" id="note-transcript-display">
+                                <span class="note-empty-text">No transcription available — this note was created manually.</span>
+                            </div>
+                        </div>
+
+                        <div class="note-subtab-content" id="subtab-summary">
+                            <div class="note-readonly-pane" id="note-summary-display">
+                                <span class="note-empty-text">No summary available.</span>
+                            </div>
+                        </div>
+
+                        <div class="note-status" id="note-status"></div>
+                    </div>
+            </section>
+
+            <!-- EMAIL PANEL -->
+            <section id="panel-email" class="panel">
+                <div class="panel-header" style="padding: 24px; background-color: var(--bg-secondary); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <h2 style="font-size: 20px; font-weight: bold; color: var(--text-primary);">📧 Email</h2>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="email-filters">
+                            <button class="filter-btn active" data-filter="All" onclick="filterEmails('All')">All</button>
+                            <button class="filter-btn" data-filter="Needs Reply" onclick="filterEmails('Needs Reply')">Needs Reply</button>
+                            <button class="filter-btn" data-filter="Thapar" onclick="filterEmails('Thapar')">Thapar</button>
+                            <button class="filter-btn" data-filter="Personal" onclick="filterEmails('Personal')">Personal</button>
+                        </div>
+                        <button class="btn-primary" onclick="refreshEmails()" id="btn-refresh-emails">↻ Refresh</button>
+                    </div>
+                </div>
+                <div class="email-list" id="email-list">
+                    <div class="empty-state">Loading emails...</div>
+                </div>
+            </section>
+
+            <!-- BELLA LIVE PANEL -->
+            <section id="panel-live" class="panel">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary); gap: 20px; padding: 40px; text-align: center;">
+                    <div style="font-size: 56px; background: var(--bg-tertiary); width: 110px; height: 110px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #00BCD4; box-shadow: 0 0 25px rgba(0, 188, 212, 0.25);">🎙️</div>
+                    <h2 style="font-size: 28px; color: var(--text-primary); font-weight: 700;">Bella Live Voice Mode</h2>
+                    <p style="font-size: 16px; max-width: 460px; line-height: 1.6;">Experience continuous, hands-free voice conversations with Bella. Real-time speech recognition and instant audio responses.</p>
+                    <button class="live-action-btn start" style="max-width: 260px; margin-top: 10px;" onclick="toggleBellaLive()">🎧 Open Live Sidebar</button>
+                </div>
+            </section>
+
+            <!-- FILES PANEL -->
+            <section id="panel-files" class="panel">
+                <div class="files-header">
+                    <h2>📁 Files</h2>
+                    <button class="upload-btn" onclick="uploadFile()">Upload File</button>
+                </div>
+                <div id="files-list" class="files-list">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- SETTINGS PANEL -->
+            <section id="panel-settings" class="panel">
+                <div class="settings-content">
+                    <h2 class="settings-title">⚙️ Settings</h2>
+                    
+                    <!-- Server Connection -->
+                    <div class="settings-section">
+                        <h3>Server Connection</h3>
+                        <div class="form-group">
+                            <label>Local URL</label>
+                            <input type="text" id="setting-local-url">
+                        </div>
+                        <div class="form-group">
+                            <label>Funnel URL</label>
+                            <input type="text" id="setting-funnel-url">
+                        </div>
+                        <div class="form-group">
+                            <label>Device ID</label>
+                            <input type="text" id="setting-device-id">
+                        </div>
+                        <div class="settings-actions">
+                            <button class="btn-primary" onclick="testConnection()">Test Connection</button>
+                            <button class="btn-secondary" onclick="saveSettings()">Save Settings</button>
+                            <span id="settings-status" class="status-msg"></span>
+                        </div>
+                    </div>
+
+                    <!-- Server Stats -->
+                    <div class="settings-section">
+                        <h3>Server Stats</h3>
+                        <div class="stats-card">
+                            <div class="stat-item">
+                                <span class="stat-label">VERSION</span>
+                                <span class="stat-value" id="stat-version">—</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">UPTIME</span>
+                                <span class="stat-value" id="stat-uptime">—</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">CPU</span>
+                                <span class="stat-value" id="stat-cpu">—</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">RAM</span>
+                                <span class="stat-value" id="stat-ram">—</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">DISK</span>
+                                <span class="stat-value" id="stat-disk">—</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">DEVICES</span>
+                                <span class="stat-value" id="stat-devices">—</span>
+                            </div>
+                        </div>
+                        <button class="btn-secondary mt-16" onclick="loadServerStats()">↻ Refresh Stats</button>
+                    </div>
+
+                    <!-- Danger Zone -->
+                    <div class="settings-section danger-zone">
+                        <h3>Danger Zone</h3>
+                        <button class="btn-danger" onclick="showClearHistoryModal()">Clear Chat History</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HARDWARE PANEL -->
+            <section id="panel-hardware" class="panel">
+                <div class="panel-header" style="padding: 24px; background-color: var(--bg-secondary); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                    <h2 style="font-size: 20px; font-weight: bold; color: var(--text-primary);">🖥️ Hardware</h2>
+                    <button class="btn-icon" onclick="loadHardware()" title="Refresh">↻</button>
+                </div>
+                <div class="hardware-content" id="hardware-content">
+                    <!-- Hardware content injected here -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="delete-note-modal">
+        <div class="modal-content">
+            <h3>Delete Note</h3>
+            <p>Are you sure you want to delete this note?</p>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal('delete-note-modal')">Cancel</button>
+                <button class="btn-danger" onclick="confirmDeleteNote()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="clear-history-modal">
+        <div class="modal-content">
+            <h3>Clear Chat History</h3>
+            <p>Are you sure you want to clear all chat history? This cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal('clear-history-modal')">Cancel</button>
+                <button class="btn-danger" onclick="confirmClearHistory()">Clear</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="email-detail-modal">
+        <div class="modal-content" style="width: 700px; max-height: 85vh; display: flex; flex-direction: column;">
+            <div id="email-modal-header" style="border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 16px;">
+                <!-- Injected via JS -->
+            </div>
+            <div id="email-modal-body" style="overflow-y: auto; flex: 1; font-family: 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.6; color: var(--text-primary); white-space: pre-wrap; margin-bottom: 24px;">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal('email-detail-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BELLA LIVE COLLAPSIBLE SIDEBAR -->
+    <aside id="bella-live-sidebar" class="bella-live-sidebar">
+        <div class="live-sidebar-header">
+            <div class="live-title-area">
+                <span class="live-icon">🎙️</span>
+                <h3>Bella Live</h3>
+            </div>
+            <button class="live-close-btn" onclick="toggleBellaLive()" title="Close Sidebar">✕</button>
+        </div>
+
+        <div class="live-status-panel" id="live-status-panel">
+            <div class="live-status-header">
+                <div class="live-status-dot idle" id="live-status-dot"></div>
+                <span class="live-status-text" id="live-status-text">Idle</span>
+            </div>
+            <div class="live-partial-transcript" id="live-partial-transcript">
+                Click Start below to begin voice conversation...
+            </div>
+        </div>
+
+        <div class="live-messages" id="live-messages">
+            <div class="live-msg-row bella">
+                <div class="live-bubble">Hi! I'm Bella Live. Click Start below and speak naturally.</div>
+            </div>
+        </div>
+
+        <div class="live-controls-area">
+            <div id="live-fallback-area" class="live-fallback-area" style="display: none;">
+                <input type="text" id="live-fallback-input" placeholder="Type message to Bella..." onkeydown="handleLiveFallbackKey(event)">
+                <button class="live-fallback-send" onclick="sendLiveFallbackMessage()">→</button>
+            </div>
+            <button id="live-action-btn" class="live-action-btn start" onclick="toggleLiveSessionState()">
+                <span id="live-btn-icon">▶</span>
+                <span id="live-btn-text">Start Live Session</span>
+            </button>
+        </div>
+    </aside>
+
+    <script src="app.js"></script>
+</body>
+</html>

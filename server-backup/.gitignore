@@ -1,0 +1,35 @@
+# Virtual environment
+venv/
+
+# Python bytecode & cache
+__pycache__/
+*.pyc
+
+# Environment variables & secrets
+.env
+credentials.json
+token_personal.json
+token_thapar.json
+*token*.json
+*credentials*.json
+
+# SQLite databases
+*.db
+
+# Logs
+server.log
+*.log
+
+# Runtime cache and media storage
+data/tts_cache/
+uploads/
+file_storage/
+
+# Old manual backups directory
+backups/
+
+# Stale manual backup files
+*.bak
+*.bak2
+*.bak_*
+*.save

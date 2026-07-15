@@ -1,0 +1,14 @@
+FROM hf.co/bartowski/UI-TARS-7B-DPO-GGUF:Q4_K_M
+
+# Force all layers onto GPU — no CPU offloading
+PARAMETER num_gpu 99
+
+# Smaller context = faster generation (screenshots + short instruction)
+PARAMETER num_ctx 2048
+
+# Deterministic for coordinate prediction
+PARAMETER temperature 0.1
+
+# Increase batch size for faster prompt processing
+PARAMETER num_batch 512
+

@@ -1,0 +1,91 @@
+# ── SECURITY — NEVER COMMIT ─────────────────────────────
+.env
+bella.key
+*.db
+*.log
+*token*.json
+*credentials*.json
+bella_keys.json
+*.bak
+*.bak*
+*.save
+structure.txt
+server_structure.txt
+structure_dirs.txt
+server-backup/uploads/
+server-backup/data/
+server-backup/file_storage/
+
+# ── PYTHON ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+
+# ── VIRTUAL ENVIRONMENT ───────────────────────────────────
+venv/
+.venv/
+ENV/
+env/
+bella_env/
+
+# ── LOGS & TEMP ───────────────────────────────────────────
+*.log
+*.tmp
+*.wav
+*.mp3
+temp/
+tmp/
+
+# ── IDE ───────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── MODELS (large files) ─────────────────────────────────
+*.onnx
+*.bin
+*.pt
+*.pth
+# Allow voice model JSON configs
+!*.onnx.json
+
+# ── RELEASE PACKAGING IGNORES ──────────────────────────
+node_modules/
+.dart_tool/
+*.pyc
+*.apk
+*.exe
+*.dll
+*.pyz
+*.toc
+*.pkg
+*.zip
+*.bin
+*.onnx
+bella-desktop/build_*/
+bella-desktop/dist_*/
+bella_phone/build/
+bella_phone/.flutter-plugins
+bella_phone/.flutter-plugins-dependencies
+bella_phone/.packages
+.gradle/
+*.iml
+piper/

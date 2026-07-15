@@ -1,0 +1,56 @@
+name: Build and Deploy APK
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+      
+      - name: Get dependencies
+        run: flutter pub get
+      
+      - name: Extract version from pubspec.yaml
+        id: version
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //' | sed 's/+.*//')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+      
+      - name: Decode Keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/bella-release-key.jks
+
+      - name: Create key.properties
+        run: |
+          cat > android/key.properties << EOF
+          storePassword=${{ secrets.STORE_PASSWORD }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          storeFile=bella-release-key.jks
+          EOF
+
+      - name: Build Release APK
+        run: flutter build apk --release
+      
+      - name: Upload APK to Bella Server
+        run: |
+          curl -X POST \
+            -H "X-Deploy-Token: ${{ secrets.BELLA_DEPLOY_TOKEN }}" \
+            -F "file=@build/app/outputs/flutter-apk/app-release.apk" \
+            -F "version=${{ steps.version.outputs.version }}" \
+            https://arush-saini-vivobook-asuslaptop-x515ja-x515ja.tailcec657.ts.net/updates/upload-apk

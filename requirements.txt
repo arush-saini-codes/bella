@@ -1,0 +1,40 @@
+# ── AUDIO & SPEECH ──────────────────────────────────────────
+openai-whisper
+sounddevice
+pyaudio
+numpy
+
+# ── KEYBOARD & MOUSE CONTROL ─────────────────────────────────
+pyautogui
+keyboard
+Pillow
+mss
+pyperclip
+
+# ── AI BRAIN (Ollama client) ──────────────────────────────────
+ollama
+requests
+
+# ── WEB SEARCH ────────────────────────────────────────────────
+ddgs
+
+# ── SECURITY & ENV ────────────────────────────────────────────
+cryptography
+python-dotenv
+
+# ── WINDOWS INTEGRATION ───────────────────────────────────────
+pywin32
+psutil
+
+# ── NOTE: PyTorch (CUDA) must be installed separately ─────────
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126
+
+# ── NOTE: Piper TTS is a binary — install separately ──────────
+# Download: https://github.com/rhasspy/piper/releases
+# Extract piper.exe to D:\Bella\piper\
+# Voice model: https://huggingface.co/rhasspy/piper-voices
+# Download en_US-amy-medium.onnx + .json to D:\Bella\piper\voices\
+
+# ── NOTE: UI-TARS Desktop is a separate application ───────────
+# Download: https://github.com/bytedance/UI-TARS-desktop/releases
+# Must be running before starting Bella
